@@ -1,0 +1,23 @@
+.app-install-button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 11px;border:1px solid #ded6e9;border-radius:20px;color:#76618e;background:#faf7fe;font-size:12px}
+.app-install-help>img{display:block;border-radius:20px;margin:0 auto 20px;box-shadow:0 9px 22px #5251c823}
+.app-install-help h2,.app-install-help>p{text-align:center}
+.app-install-help>p{font-size:14px;color:var(--muted);line-height:1.8;margin:12px 0}
+.app-install-help ol{list-style:none;display:grid;gap:14px;padding:20px;margin:22px 0;background:#f7f4fb;border-radius:16px}
+.app-install-help li{display:flex;align-items:center;gap:12px;font-size:15px}
+.app-install-help li>svg,.install-step{flex:0 0 20px;color:#8b6da6;text-align:center}
+@media(max-width:760px){
+ /* Keep the menu in its own row. Only the content scrolls, never the menu. */
+ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
+ .app-shell{position:fixed;inset:0;height:100dvh;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+ .main-shell{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-padding-bottom:20px}
+ .main-shell main{padding-bottom:24px}
+ .app-shell>.bottom-nav{position:relative;inset:auto;flex-shrink:0;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fffcff;backdrop-filter:none}
+ .app-shell.has-overlay>.main-shell{overflow:hidden}
+ .app-shell.has-overlay>.bottom-nav{visibility:hidden;pointer-events:none}
+ .app-shell:has(.main-shell input:not([type=radio]):not([type=checkbox]):focus)>.bottom-nav{visibility:hidden;pointer-events:none}
+ .topbar{padding-top:env(safe-area-inset-top);height:calc(65px + env(safe-area-inset-top));flex-wrap:nowrap;gap:10px}
+ .header-right{gap:9px;min-width:0}
+ .app-install-button{padding:7px 9px}
+ .streak{font-size:12px;gap:4px;white-space:nowrap}
+}
+@media(max-width:370px){.header-right .streak{display:none}}

@@ -80,3 +80,13 @@ test('resizing reveals the input inside its scroller; manual scrolling is not ov
   assert.equal(scroller.scrollTop,76);
   cleanup();
 });
+
+test('the mobile content scroller reveals an input above the keyboard, not the layout bottom', () => {
+  const env=environment(),scroller={scrollTop:0,getBoundingClientRect:()=>({top:0,bottom:780})};
+  env.viewport.height=390;
+  env.doc.activeElement={matches:()=>true,closest:()=>scroller,getBoundingClientRect:()=>({top:400,bottom:450})};
+  const cleanup=bindViewport(env.win,env.doc);
+  env.viewport.dispatchEvent(new Event('resize'));env.tick();
+  assert.equal(scroller.scrollTop,76);
+  cleanup();
+});
