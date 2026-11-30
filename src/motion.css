@@ -1,0 +1,30 @@
+/* Short, interruptible feedback; gestures remain directly attached to the finger. */
+:root{--motion-ease:cubic-bezier(.22,.8,.26,1)}
+.page-enter{animation:page-arrive .32s var(--motion-ease) both}
+.phase-enter{animation:phase-arrive .26s var(--motion-ease) both}
+.overlay{animation:veil-arrive .18s ease-out both}
+.modal,.session{animation:panel-arrive .28s var(--motion-ease) both}
+.reading-examples,.typed-feedback,.answer-feedback{animation:phase-arrive .28s var(--motion-ease) both}
+.finish-symbol{animation:success-arrive .48s var(--motion-ease) both}
+.options button.right svg{animation:success-arrive .35s var(--motion-ease) both}
+.progress-bar i,.history i{transition:width .45s var(--motion-ease),height .45s var(--motion-ease)}
+button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .2s ease,transform .18s var(--motion-ease)}
+button:active:not(:disabled):not(.flashcard){transform:scale(.97)}
+.sidebar nav button,.bottom-nav button{position:relative}
+.bottom-nav button:before{content:'';position:absolute;top:-8px;height:3px;width:25px;border-radius:3px;background:var(--accent);transform:scaleX(0);opacity:0;transition:transform .24s var(--motion-ease),opacity .2s}
+.bottom-nav button.active:before{transform:scaleX(1);opacity:1}
+.sidebar nav svg,.bottom-nav svg{transition:transform .24s var(--motion-ease)}
+.bottom-nav button.active svg{transform:translateY(-2px)}
+.diagnostic-card{transition:transform .24s var(--motion-ease)}
+.diagnostic-card.is-dragging{transition:none}
+.flashcard{transition:transform .46s var(--motion-ease)}
+.next-card{animation:slide-next .3s var(--motion-ease) both}
+.previous-card{animation:slide-prev .3s var(--motion-ease) both}
+.icon-btn.saved svg{animation:success-arrive .3s var(--motion-ease) both}
+@media(hover:hover){.preview-card:hover,.library-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px #66528312}.example-audio:hover{transform:translateY(-1px)}}
+@keyframes page-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes phase-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes veil-arrive{from{opacity:0}to{opacity:1}}
+@keyframes panel-arrive{from{opacity:.4;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes success-arrive{0%{opacity:.3;transform:scale(.8)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

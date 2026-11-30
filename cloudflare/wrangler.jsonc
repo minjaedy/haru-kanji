@@ -1,5 +1,0 @@
-{
- "name":"haru-kanji-service", "main":"worker.mjs", "account_id":"06bada574d14a5e1d912f35b4645f695",
- "compatibility_date":"2026-11-03", "compatibility_flags":["nodejs_compat"], "workers_dev":true,
- "vars":{"APP_ORIGIN":"https://minjaedy.github.io","FIREBASE_URL":"https://haru-kanji-minjaedy-default-rtdb.asia-southeast1.firebasedatabase.app"}
-}

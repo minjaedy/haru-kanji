@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';import crypto from 'node:crypto';
-const html=await fs.readFile('dist/index.html','utf8'),hash=crypto.createHash('sha256').update(html).digest('hex').slice(0,12);
+const digest=crypto.createHash('sha256');
 const files=['./','index.html','favicon.svg','manifest.webmanifest','data/cards.json',...(await fs.readdir('dist/assets')).map(x=>'assets/'+x),...(await fs.readdir('dist/icons')).map(x=>'icons/'+x)];
+for(const file of files.filter(x=>x!=='./'))digest.update(file).update(await fs.readFile('dist/'+file));
+const hash=digest.digest('hex').slice(0,12);
 await fs.writeFile('dist/sw.js',`const CACHE='haru-kanji-${hash}',FILES=${JSON.stringify(files)};self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('haru-kanji-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});self.addEventListener('fetch',e=>{const u=new URL(e.request.url),root=new URL(self.registration.scope);if(e.request.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match(new URL('index.html',root).href)));return;}e.respondWith(caches.open(CACHE).then(async c=>(await c.match(e.request))||fetch(e.request)));});`);

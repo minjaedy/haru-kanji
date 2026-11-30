@@ -51,3 +51,9 @@ levels follow the consensus of common JLPT preparation materials.
 Per the EDRDG license, projects redistributing this data should keep it reasonably current.
 OpenJLPT rebuilds from upstream monthly (`.github/workflows/update-data.yml`), and
 `data/json/meta.json` records the upstream versions used.
+
+## Haru Kanji Korean adaptation (2026-11)
+
+This app adds Korean meanings and word-level explanations. Korean dictionary glosses were extracted from [Korean Wiktionary](https://ko.wiktionary.org/) via [Kaikki.org](https://kaikki.org/kowiktionary/) / Wiktextract. Contributors are credited through each entry's `meaningUrl` and `data/korean-dictionary.json`; extraction metadata is retained there. Text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changes: shortened and normalized glosses, removed dictionary-only formatting, selected senses appropriate to the displayed Japanese reading, and added original Korean explanations/corrections. Original app-authored Korean additions in `data/` and word examples in `lib/readings.mjs` are also released under CC BY-SA 4.0. Meanings are learning aids and may require contextual interpretation; level assignments are not official JLPT inventories.
