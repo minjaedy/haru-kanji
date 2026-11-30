@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.local/
+.wrangler/
+.env*
+*.log
+*secrets*.json
+firebase-account.json

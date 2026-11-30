@@ -1,0 +1,18 @@
+import {useEffect,useRef,useState} from 'react';
+import {CloudCheck,Link,Copy,Download,Upload,Smartphone} from 'lucide-react';
+import * as cloud from './sync.mjs';
+export default function DeviceSettings({notify,cards}:{notify:(s:string)=>void,cards:{id:string}[]}){
+ const [linked,setLinked]=useState(cloud.connected()),[value,setValue]=useState(''),[busy,setBusy]=useState(false),[install,setInstall]=useState<any>(null),[status,setStatus]=useState(cloud.current().sync);
+ const file=useRef<HTMLInputElement>(null);
+ useEffect(()=>cloud.subscribe((s:any)=>{setLinked(cloud.connected());setStatus(s.sync);}),[]);
+ useEffect(()=>{const handler=(e:any)=>{e.preventDefault();setInstall(e);};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler);},[]);
+ async function connect(){setBusy(true);try{await cloud.connect(value);setValue('');notify(cloud.current().sync==='saved'?'기기를 연결했어요. 같은 링크로 진도를 이어가세요.':'연결됐어요. 기기 기록은 연결이 안정되면 서버에 저장해요.');}catch(e:any){notify(e.message);}finally{setBusy(false);}}
+ async function copy(){try{await navigator.clipboard.writeText(cloud.connectionLink());notify('개인 연결 링크를 복사했어요. 내 다른 기기에서 열어 주세요.');}catch{setValue(cloud.connectionLink());notify('입력칸의 링크를 복사해 주세요.');}}
+ function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(cloud.exportData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='haru-study-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ return <section className="device-settings"><h3><CloudCheck size={20}/>기기 연결 · 진도 저장</h3><p>{linked?'아이폰과 아이패드에서 같은 개인 링크를 열면 진도가 이어져요.':'지금은 이 기기에 저장돼요. 개인 연결 링크를 한 번 열면 서버 저장을 시작해요.'}</p><span className={'connection-state '+status}>{status==='saved'?'서버에 저장됨':status==='offline'?'기기에 저장됨 · 연결되면 동기화':status==='local'?'이 기기에 저장됨':status==='storage-full'?'기기 저장 공간 부족':status==='link-error'?'개인 연결 링크 확인 필요':'진도 연결 중'}</span>
+ {linked?<button className="secondary wide" onClick={copy}><Copy size={17}/>다른 기기에 연결할 링크 복사</button>:<div className="connect-form"><label htmlFor="connect-link">개인 연결 링크</label><input id="connect-link" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="받은 연결 링크를 붙여 넣어 주세요" value={value} onChange={e=>setValue(e.target.value)}/><button disabled={busy||!value.trim()} className="secondary wide" onClick={connect}><Link size={17}/>{busy?'연결 중…':'진도 연결하기'}</button></div>}
+ {linked&&value&&<input aria-label="복사할 개인 링크" readOnly value={value} onFocus={e=>e.currentTarget.select()}/>}
+ <small>연결 링크는 내 학습 기록에 접근할 수 있는 개인용 주소예요.</small><div className="backup-buttons"><button className="text-button" onClick={download}><Download size={16}/>기록 내려받기</button><button className="text-button" onClick={()=>file.current?.click()}><Upload size={16}/>기록 가져오기</button></div>
+ <input hidden ref={file} type="file" accept="application/json,.json" onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{if(f.size>6*1024*1024)throw Error('6MB 이하의 학습 기록을 선택해 주세요.');await cloud.importData(JSON.parse(await f.text()),new Set(cards.map(c=>c.id)));notify('학습 기록을 합쳤어요. 최신 진도는 유지돼요.');}catch(err:any){notify(err.message||'기록을 불러오지 못했어요.');}}}/>
+ <details className="install-guide"><summary><Smartphone size={17}/>홈 화면에 앱 설치</summary>{install?<button className="secondary wide" onClick={async()=>{await install.prompt();setInstall(null);}}>하루한자 설치하기</button>:<p>아이폰·아이패드: Safari의 공유 버튼 → ‘홈 화면에 추가’.<br/>Chrome·Edge: 주소창의 앱 설치 버튼 또는 메뉴 → ‘설치’.<br/>설치 후 ‘진도 연결 링크’를 한 번 연결해 주세요.</p>}</details></section>;
+}
