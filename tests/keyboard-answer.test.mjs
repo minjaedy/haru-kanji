@@ -1,31 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {viewportFrame, bindViewport} from '../lib/viewport.mjs';
-import {checkKnownAnswer} from '../lib/known-answer.mjs';
-import {testOptions} from '../lib/random-test.mjs';
-
-test('reading and selected meaning are graded independently', () => {
-  const card = {kind: 'kanji', text: '一', on: ['イチ', 'イツ'], kun: ['ひと', 'ひと.つ'], meaning: '하나 · 한'};
-  assert.equal(checkKnownAnswer(card, 'いち', card.meaning).reading, true);
-  assert.equal(checkKnownAnswer(card, 'ひとつ', card.meaning).reading, true);
-  assert.equal(checkKnownAnswer(card, 'イチ', card.meaning).reading, true);
-  assert.equal(checkKnownAnswer(card, 'いち', '하나').meaning, false);
-  assert.equal(checkKnownAnswer(card, 'いち', '하나 · 다른 뜻').meaning, false);
-  assert.equal(checkKnownAnswer(card, '', card.meaning).reading, false);
-  assert.equal(checkKnownAnswer(card, 'に', card.meaning).reading, false);
-  assert.equal(checkKnownAnswer(card, 'に', card.meaning).meaning, true);
-  assert.equal(checkKnownAnswer({reading:'ひとり',meaning:'한 사람'}, 'ひとり', '한 사람').reading, true);
-});
-
-test('meaning choices include exactly one answer without overlapping synonyms', () => {
-  const card = {text:'一',level:'N5',kind:'kanji',meaning:'하나 · 한'};
-  const cards = [card, ...['하나','한 · 첫째','둘','셋','넷','다섯'].map((meaning,i)=>({...card,text:String(i),meaning}))];
-  const choices = testOptions(card,cards,'meaning');
-  assert.equal(choices.length,4);
-  assert.equal(choices.filter(choice=>checkKnownAnswer(card,'',choice).meaning).length,1);
-  assert.ok(!choices.includes('하나') && !choices.includes('한 · 첫째'));
-});
-
 test('visible frame tracks iPhone keyboard panning, closing, and rotation', () => {
   assert.deepEqual(viewportFrame({height:390,width:390,offsetTop:85,offsetLeft:0,scale:1},390,844),{height:390,width:390,top:85,left:0});
   assert.deepEqual(viewportFrame({height:844,width:390,offsetTop:0,scale:1},390,844),{height:844,width:390,top:0,left:0});

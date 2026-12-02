@@ -28,6 +28,15 @@
 .typed-form .meaning-choice.wrong{border-color:#d5a2ae;background:#fff0f2;box-shadow:none;color:#a06475}
 .meaning-field:disabled .meaning-choice{cursor:default}
 .known-answer .typed-feedback:focus{outline:none}
+.choice-question .options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-question .options button{min-height:64px;min-width:0}
+.choice-question .options button>span{overflow-wrap:anywhere;min-width:0}
+.choice-question .options button>svg{flex-shrink:0}
+.choice-question .reading-options button{font-size:20px}
+.choice-question .study-glyph{margin-bottom:22px;overflow-wrap:anywhere}
+.choice-feedback:focus{outline:none}
+.choice-feedback .answer-meaning{font-size:22px;font-weight:650;line-height:1.6;margin-top:10px;color:var(--ink)}
+.choice-feedback .primary{display:flex;align-items:center;justify-content:center;gap:8px}
 @media(max-width:760px){
  .session{overflow:hidden}.session>.finish{overflow-y:auto;min-height:0}
  .answer-session>.session-body{padding:16px 20px 22px}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRandomTest,levelsInRange,shuffled,summarizeTest,testOptions} from '../lib/random-test.mjs';
-import {displayReading} from '../lib/readings.mjs';
+import {questionType,readingAnswer,acceptedReadings} from '../lib/questions.mjs';
 const cards=JSON.parse(fs.readFileSync(new URL('../public/data/cards.json',import.meta.url),'utf8'));
 const levels=['N5','N4','N3','N2','N1'];
 function seeded(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
@@ -16,10 +16,10 @@ test('all inclusive level ranges support 30 and 50 unique balanced questions',()
   const sizes=selected.map(l=>questions.filter(q=>q.card.level===l).length);
   assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1);
   assert.ok(questions.some(q=>q.type==='reading'));
-  assert.ok(questions.some(q=>q.type==='meaning'));
+  assert.ok(questions.every(q=>q.type===questionType(q.card)));
   for(const q of questions){
    assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));
-   if(q.type==='reading'){assert.equal(q.card.kind,'vocab');assert.match(q.card.text,/[一-龯々]/);assert.equal(q.answer,displayReading(q.card));}
+   if(q.type==='reading'){assert.equal(q.answer,readingAnswer(q.card));const valid=acceptedReadings(q.card,cards);assert.equal(q.options.filter(o=>valid.has(o)).length,1);}
   }
  }
 });
