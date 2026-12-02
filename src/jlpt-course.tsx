@@ -32,7 +32,7 @@ export default function JlptCourse({cards,progress,level,count,mode,onlyIds,onCl
  const confirmation=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(confirm)confirmation.current?.querySelector<HTMLButtonElement>('button')?.focus();},[confirm]);
  const locked=useRef(false),scroll=useRef<HTMLDivElement>(null),saveFailed=useRef(false);
- useEffect(()=>{try{const saved=restoreRun(localStorage.getItem(RUN_KEY),cards);if(saved)setResume(saved);}catch{}},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(RUN_KEY),saved=restoreRun(raw,cards);if(saved)setResume(saved);else if(raw)notify('저장된 답안을 이어갈 수 없어 새로 시작해야 해요. 완료한 학습 기록은 유지돼요.');}catch{}},[]);
  useEffect(()=>{if(!run)return;try{localStorage.setItem(RUN_KEY,encodeRun(run));}catch{if(!saveFailed.current){saveFailed.current=true;notify('저장 공간이 부족해 이번 학습을 이어서 열 수 없어요.');}}},[run]);
  useEffect(()=>{if(!run||run.finished||run.mode!=='mock')return;const tick=()=>setNow(Date.now());const timer=setInterval(tick,1000);window.addEventListener('focus',tick);return()=>{clearInterval(timer);window.removeEventListener('focus',tick);};},[run?.mode,run?.finished]);
  const q=run?.questions[run.index],isMock=run?.mode==='mock';

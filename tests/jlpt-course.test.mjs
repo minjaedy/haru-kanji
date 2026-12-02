@@ -4,12 +4,33 @@ import fs from 'node:fs';
 import {curriculum,buildMock,buildPractice,resultsFor,reviewsFor,encodeRun,restoreRun,courseQueue} from '../lib/jlpt-study.mjs';
 import {passages} from '../lib/reading-course.mjs';
 import {emptyState,reduceAction,validateAction} from '../lib/state.mjs';
+import {acceptedReadings} from '../lib/questions.mjs';
 const cards=JSON.parse(fs.readFileSync(new URL('../public/data/cards.json',import.meta.url)));
 const now=Date.parse('2026-12-02T12:00:00+09:00');
 const rng=(seed=31)=>()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
-test('authored questions have stable distinct IDs, unique answers and Japanese options',()=>{
+test('authored questions have distinct IDs, one stored answer and Japanese options (structural only)',()=>{
  assert.equal(curriculum.length,197);assert.equal(new Set(curriculum.map(q=>q.id)).size,curriculum.length);
  for(const q of curriculum){assert.equal(q.options.length,4,q.id);assert.equal(new Set(q.options).size,4,q.id);assert.equal(q.options.filter(x=>x===q.answer).length,1,q.id);assert.ok(q.explanation.length>=8,q.id);assert.ok(!q.options.some(x=>/[가-힣]/.test(x)),q.id);if(q.evidence)assert.ok(q.passage.includes(q.evidence),q.id);if(q.ordered){assert.equal(q.answer,q.ordered[2]);assert.equal(q.ordered.length,4);}}
+});
+
+test('revised content never silently regrades a saved older question',()=>{
+ const questions=buildMock(cards,'N5',30,rng());
+ const saved=JSON.parse(encodeRun({mode:'mock',level:'N5',questions,index:0,startedAt:now,deadline:now+1800000,answers:{[questions[0].id]:questions[0].answer}}));
+ assert.ok(restoreRun(JSON.stringify(saved),cards));
+ delete saved.contentRevision;
+ assert.equal(restoreRun(JSON.stringify(saved),cards),null);
+ saved.contentRevision='old-content';
+ assert.equal(restoreRun(JSON.stringify(saved),cards),null);
+});
+
+test('mock reading choices exclude every alternate reading present in the source data',()=>{
+ for(const level of ['N5','N4','N3','N2','N1'])for(let seed=1;seed<=10;seed++){
+  for(const q of buildMock(cards,level,50,rng(seed*6781)).filter(q=>q.type==='reading')){
+   assert.equal(q.options.length,4,q.id);
+   assert.equal(new Set(q.options).size,4,q.id);
+   assert.deepEqual(q.options.filter(r=>acceptedReadings(q.card,cards).has(r)),[q.answer],q.id);
+  }
+ }
 });
 test('every level has all grammar formats and short, medium and information reading',()=>{
  for(const l of ['N5','N4','N3','N2','N1']){const qs=curriculum.filter(q=>q.level===l);for(const t of ['form','order','text','short','medium','information'])assert.ok(qs.some(q=>q.type===t),l+t);assert.equal(qs.filter(q=>q.type==='form').length,20);}

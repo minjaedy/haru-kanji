@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {acceptedReadings,createQuestion,questionType,readingAnswer} from '../lib/questions.mjs';
+import {acceptedReadings,createQuestion,questionType,readingAnswer,examReadingOptions} from '../lib/questions.mjs';
 const cards=JSON.parse(fs.readFileSync(new URL('../public/data/cards.json',import.meta.url),'utf8'));
 
 test('kanji and mixed words ask readings; hiragana and katakana words ask meanings',()=>{
@@ -19,7 +19,7 @@ test('alternative kanji readings and duplicate-word readings cannot become wrong
  assert.deepEqual(q.options.filter(o=>accepted.has(o)),['いち']);
 });
 
-test('every learning item has four unique unambiguous choices for its actual script',()=>{
+test('every learning item has four distinct choices excluding known alternate readings',()=>{
  for(const card of cards){
   const q=createQuestion(card,cards);
   assert.ok(q.answer,card.id);assert.equal(q.options.length,4,card.id);
@@ -30,6 +30,17 @@ test('every learning item has four unique unambiguous choices for its actual scr
    assert.equal(q.options.filter(o=>accepted.has(o)).length,1,card.id);
   }else assert.equal(q.answer,card.meaning,card.id);
  }
+});
+
+test('exam readings prefer nearby attested spellings and exclude alternate readings and other levels',()=>{
+ const target={text:'学校',level:'N5',kind:'vocab',reading:'がっこう',meaning:'학교'};
+ const source=[target,{...target,reading:'がくこう'},
+  ...['かっこう','がっきゅう','がくか','い','おもしろい','ほっかいどう'].map((reading,i)=>({...target,text:'別語'+i,reading})),
+  {...target,text:'別級',level:'N1',reading:'がっこ'}];
+ const options=examReadingOptions(target,source,()=>0.31);
+ assert.equal(new Set(options).size,4);
+ assert.deepEqual(new Set(options),new Set(['がっこう','かっこう','がっきゅう','がくか']));
+ assert.equal(options.filter(r=>acceptedReadings(target,source).has(r)).length,1);
 });
 
 test('kana meaning choices exclude synonymous Korean answers',()=>{
